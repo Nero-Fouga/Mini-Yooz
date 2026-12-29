@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini-Yooz — Contrôle de factures</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background: #f4f6f8; color: #333; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; color: #1e293b; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-size: 15px; }
+        button:hover { background: #1d4ed8; }
+        .erreur { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 5px; margin-top: 15px; }
+        .bilan { margin-top: 20px; padding: 12px; background: #e0f2fe; border-radius: 5px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        .ok { color: #16a34a; font-weight: bold; }
+        .alerte { color: #dc2626; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Mini-Yooz — Contrôle automatique</h1>
+        <p>Importez un fichier <strong>factures.json</strong> pour lancer la vérification.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="fichier_json" accept=".json" required>
+            <button type="submit">Vérifier les factures</button>
+        </form>
+
+        {% if erreur %}
+            <div class="erreur">{{ erreur }}</div>
+        {% endif %}
+
+        {% if bilan %}
+            <div class="bilan">
+                Bilan : {{ bilan.ok }} facture(s) valide(s) | {{ bilan.alertes }} alerte(s) détectée(s)
+            </div>
+        {% endif %}
+
+        {% if resultats %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fournisseur</th>
+                        <th>Statut</th>
+                        <th>Détail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resultats %}
+                    <tr>
+                        <td>{{ r.fournisseur }}</td>
+                        <td class="{{ 'ok' if r.statut == 'OK' else 'alerte' }}">{{ r.statut }}</td>
+                        <td>{{ r.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</body>
+</html>

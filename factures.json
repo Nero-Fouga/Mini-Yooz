@@ -1,0 +1,7 @@
+[
+    {"fournisseur": "Papeterie Centrale", "ht": 100.0, "tva": 0.20, "ttc": 120.0},
+    {"fournisseur": "Fournisseur B", "ht": 33.33, "tva": 0.20, "ttc": 40.00},
+    {"fournisseur": "Électricité Pro", "ht": 100.0, "tva": 0.20, "ttc": 125.0},
+    {"fournisseur": "Bouygues", "ht": 60.0, "tva": 0.20, "ttc": 72.0},
+    {"fournisseur": "EasyCash", "ht": 99.99, "tva": 0.20, "ttc": 119.99}
+]
