@@ -118,6 +118,28 @@ def effacer_historique():
     """Vide la table SQLite puis recharge la page d'accueil."""
     vider_historique()
     return redirect(url_for("accueil"))
+@app.route("/ajouter-manuel", methods=["POST"])
+def ajouter_manuel():
+    """Vérifie et enregistre une seule facture saisie à la main."""
+    fournisseur = request.form.get("fournisseur", "").strip()
+    ht = request.form.get("ht", "0")
+    tva = request.form.get("tva", "0")
+    ttc = request.form.get("ttc", "0")
 
+    if fournisseur:
+        est_valide, anomalie = verifier_facture(fournisseur, ht, tva, ttc)
+        if est_valide:
+            statut = "OK"
+            detail = f"{ttc} € TTC"
+        else:
+            statut = "ALERTE"
+            detail = anomalie.get("motif") or (
+                f"Attendu : {anomalie['ttc_attendu']} € | "
+                f"Déclaré : {anomalie['ttc_declare']} € (Écart : {anomalie['ecart']} €)"
+            )
+
+        enregistrer_facture(fournisseur, ht, tva, ttc, statut, detail)
+
+    return redirect(url_for("accueil"))
 if __name__ == "__main__":
     app.run(debug=True)

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Mini-Yooz — Tableau de bord</title>
+    <title>Compta-Ntalu — Tableau de bord</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; background: #f4f6f8; color: #333; }
         .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
@@ -34,7 +34,7 @@
 </head>
 <body>
     <div class="card">
-        <h1>Mini-Yooz — Contrôle automatique</h1>
+        <h1>Compta-Ntalu — Contrôle automatique</h1>
 
         <!-- Cartes de statistiques -->
         <div class="stats-grid">
@@ -61,7 +61,15 @@
             <input type="file" name="fichier_json" accept=".json" required>
             <button type="submit" class="btn-primary">Vérifier les factures</button>
         </form>
-
+<hr style="margin: 25px 0; border: none; border-top: 1px solid #e2e8f0;">
+        <h2 style="margin-top: 0; font-size: 18px; color: #1e293b;">Saisir une facture à la main</h2>
+        <form method="POST" action="{{ url_for('ajouter_manuel') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="text" name="fournisseur" placeholder="Ex : Restaurant Le Gourmet" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 2; min-width: 180px;">
+            <input type="number" step="0.01" name="ht" placeholder="HT (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
+            <input type="number" step="0.01" name="tva" placeholder="TVA (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
+            <input type="number" step="0.01" name="ttc" placeholder="TTC (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
+            <button type="submit" class="btn-primary">Vérifier et ajouter</button>
+        </form>
         {% if erreur %}
             <div class="erreur">{{ erreur }}</div>
         {% endif %}

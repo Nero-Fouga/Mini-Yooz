@@ -1,4 +1,4 @@
-# Mini-Yooz — Contrôle automatique de factures
+# Compta-Ntalu — Contrôle automatique de factures
 
 Application web développée en **Python (Flask)** permettant de vérifier automatiquement des factures fournisseurs au format JSON, de détecter les écarts de calcul TTC et de conserver un historique persistant.
 
