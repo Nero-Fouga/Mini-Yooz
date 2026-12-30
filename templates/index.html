@@ -57,6 +57,30 @@
                 </tbody>
             </table>
         {% endif %}
+
+        {% if historique %}
+            <h2 style="margin-top: 35px; color: #1e293b;">Historique des analyses (SQLite)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Fournisseur</th>
+                        <th>Statut</th>
+                        <th>Détail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historique %}
+                    <tr>
+                        <td style="font-size: 13px; color: #64748b;">{{ h.date_analyse }}</td>
+                        <td>{{ h.fournisseur }}</td>
+                        <td class="{{ 'ok' if h.statut == 'OK' else 'alerte' }}">{{ h.statut }}</td>
+                        <td>{{ h.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
     </div>
 </body>
 </html>
