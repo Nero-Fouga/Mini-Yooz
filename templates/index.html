@@ -7,6 +7,9 @@
         body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; background: #f4f6f8; color: #333; }
         .card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
         h1 { margin-top: 0; color: #1e293b; }
+        .societe-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 15px; margin-bottom: 20px; }
+        .societe-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; }
+        .societe-form select, .societe-form input[type="text"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
         .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 20px 0 25px 0; }
         .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; text-align: center; }
         .stat-value { font-size: 26px; font-weight: bold; color: #1e293b; margin-top: 5px; }
@@ -36,6 +39,25 @@
     <div class="card">
         <h1>Compta-Ntalu — Contrôle automatique</h1>
 
+        <!-- Barre de gestion Multi-Sociétés -->
+        <div class="societe-bar">
+            <form method="GET" action="{{ url_for('accueil') }}" class="societe-form">
+                <label for="societe_id" style="font-weight: bold; color: #334155;">Société active :</label>
+                <select name="societe_id" id="societe_id" onchange="this.form.submit()">
+                    {% for s in societes %}
+                        <option value="{{ s.id }}" {% if s.id == societe_active_id %}selected{% endif %}>
+                            {{ s.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <form method="POST" action="{{ url_for('creer_societe') }}" class="societe-form">
+                <input type="text" name="nom_societe" placeholder="Nouvelle société..." required>
+                <button type="submit" class="btn-success">+ Créer</button>
+            </form>
+        </div>
+
         <!-- Cartes de statistiques -->
         <div class="stats-grid">
             <div class="stat-box">
@@ -58,18 +80,22 @@
 
         <p>Importez un fichier <strong>factures.json</strong> ou une <strong>facture .pdf</strong> pour lancer la vérification.</p>
         <form method="POST" enctype="multipart/form-data">
-            <input type="file" name="fichier_json" accept=".json" required>
+            <input type="hidden" name="societe_id" value="{{ societe_active_id }}">
+            <input type="file" name="fichier_json" accept=".json,.pdf" required>
             <button type="submit" class="btn-primary">Vérifier les factures</button>
         </form>
-<hr style="margin: 25px 0; border: none; border-top: 1px solid #e2e8f0;">
+
+        <hr style="margin: 25px 0; border: none; border-top: 1px solid #e2e8f0;">
         <h2 style="margin-top: 0; font-size: 18px; color: #1e293b;">Saisir une facture à la main</h2>
         <form method="POST" action="{{ url_for('ajouter_manuel') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input type="hidden" name="societe_id" value="{{ societe_active_id }}">
             <input type="text" name="fournisseur" placeholder="Ex : Restaurant Le Gourmet" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 2; min-width: 180px;">
             <input type="number" step="0.01" name="ht" placeholder="HT (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
             <input type="number" step="0.01" name="tva" placeholder="TVA (%)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
             <input type="number" step="0.01" name="ttc" placeholder="TTC (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
             <button type="submit" class="btn-primary">Vérifier et ajouter</button>
         </form>
+
         {% if erreur %}
             <div class="erreur">{{ erreur }}</div>
         {% endif %}
@@ -106,8 +132,9 @@
             <div class="actions-bar">
                 <h2 style="margin: 0; color: #1e293b;">Historique des analyses (SQLite)</h2>
                 <div class="actions-group">
-                    <a href="{{ url_for('export_csv') }}" class="btn btn-success">Exporter en CSV</a>
-                    <form method="POST" action="{{ url_for('effacer_historique') }}" onsubmit="return confirm('Voulez-vous vraiment vider tout l\'historique ?');" style="margin: 0;">
+                    <a href="{{ url_for('export_csv', societe_id=societe_active_id) }}" class="btn btn-success">Exporter en CSV</a>
+                    <form method="POST" action="{{ url_for('effacer_historique') }}" onsubmit="return confirm('Voulez-vous vraiment vider l\'historique de cette société ?');" style="margin: 0;">
+                        <input type="hidden" name="societe_id" value="{{ societe_active_id }}">
                         <button type="submit" class="btn-danger">Vider l'historique</button>
                     </form>
                 </div>
