@@ -66,7 +66,7 @@
         <form method="POST" action="{{ url_for('ajouter_manuel') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
             <input type="text" name="fournisseur" placeholder="Ex : Restaurant Le Gourmet" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; flex: 2; min-width: 180px;">
             <input type="number" step="0.01" name="ht" placeholder="HT (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
-            <input type="number" step="0.01" name="tva" placeholder="TVA (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
+            <input type="number" step="0.01" name="tva" placeholder="TVA (%)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
             <input type="number" step="0.01" name="ttc" placeholder="TTC (€)" required style="padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100px;">
             <button type="submit" class="btn-primary">Vérifier et ajouter</button>
         </form>
