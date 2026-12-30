@@ -1,7 +1,16 @@
+import csv
+import io
 import json
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, Response, redirect, url_for
 from calculs import verifier_facture
-from database import initialiser_bdd, enregistrer_facture, recuperer_historique
+from database import (
+    initialiser_bdd,
+    enregistrer_facture,
+    recuperer_historique,
+    recuperer_tout_historique,
+    obtenir_statistiques,
+    vider_historique,
+)
 
 app = Flask(__name__)
 
@@ -39,9 +48,11 @@ def accueil():
                     else:
                         nb_alertes += 1
                         statut = "ALERTE"
-                        detail = anomalie.get("motif") or f"Attendu : {anomalie['ttc_attendu']} € | Déclaré : {anomalie['ttc_declare']} € (Écart : {anomalie['ecart']} €)"
+                        detail = anomalie.get("motif") or (
+                            f"Attendu : {anomalie['ttc_attendu']} € | "
+                            f"Déclaré : {anomalie['ttc_declare']} € (Écart : {anomalie['ecart']} €)"
+                        )
 
-                    # Sauvegarde automatique dans SQLite
                     enregistrer_facture(
                         facture["fournisseur"],
                         facture["ht"],
@@ -64,9 +75,49 @@ def accueil():
             except KeyError as e:
                 erreur = f"Colonne manquante dans le fichier JSON : {e}"
 
-    # Récupère l'historique depuis SQLite pour l'afficher en bas de page
     historique = recuperer_historique(limite=20)
-    return render_template("index.html", resultats=resultats, bilan=bilan, erreur=erreur, historique=historique)
+    stats = obtenir_statistiques()
+    return render_template(
+        "index.html",
+        resultats=resultats,
+        bilan=bilan,
+        erreur=erreur,
+        historique=historique,
+        stats=stats
+    )
+
+@app.route("/export-csv")
+def export_csv():
+    """Exporte l'historique complet au format CSV compatible Excel."""
+    lignes = recuperer_tout_historique()
+    tampon = io.StringIO()
+    # \ufeff permet à Excel d'ouvrir les accents français correctement
+    tampon.write("\ufeff")
+    ecrivain = csv.writer(tampon, delimiter=";")
+    ecrivain.writerow(["Date", "Fournisseur", "HT", "TVA", "TTC", "Statut", "Détail"])
+
+    for ligne in lignes:
+        ecrivain.writerow([
+            ligne["date_analyse"],
+            ligne["fournisseur"],
+            ligne["ht"],
+            ligne["tva"],
+            ligne["ttc"],
+            ligne["statut"],
+            ligne["detail"]
+        ])
+
+    return Response(
+        tampon.getvalue(),
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": "attachment; filename=historique_mini_yooz.csv"}
+    )
+
+@app.route("/vider-historique", methods=["POST"])
+def effacer_historique():
+    """Vide la table SQLite puis recharge la page d'accueil."""
+    vider_historique()
+    return redirect(url_for("accueil"))
 
 if __name__ == "__main__":
     app.run(debug=True)
